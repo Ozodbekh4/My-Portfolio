@@ -1,0 +1,36 @@
+import { motion, useInView } from "framer-motion";
+import { useRef, ReactNode } from "react";
+
+interface ScrollRevealProps {
+  children: ReactNode;
+  direction?: "up" | "down" | "left" | "right";
+  delay?: number;
+  className?: string;
+}
+
+const directionMap = {
+  up: { y: 60, x: 0 },
+  down: { y: -60, x: 0 },
+  left: { x: 60, y: 0 },
+  right: { x: -60, y: 0 },
+};
+
+const ScrollReveal = ({ children, direction = "up", delay = 0, className = "" }: ScrollRevealProps) => {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const offset = directionMap[direction];
+
+  return (
+    <motion.div
+      ref={ref}
+      className={className}
+      initial={{ opacity: 0, ...offset }}
+      animate={inView ? { opacity: 1, x: 0, y: 0 } : {}}
+      transition={{ duration: 0.7, delay, ease: [0.25, 0.46, 0.45, 0.94] }}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+export default ScrollReveal;
